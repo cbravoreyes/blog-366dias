@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Artículos 2025 — Listado y Buscador | Carlos Bravo Reyes y Mercedes Leticia Sánchez Ambriz · Observatorio</title>
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{
+      --bg:#0a0a0a; --fg:#f5f5f5; --muted:#bdbdbd; --card:#151515; --accent:#22c55e; --accent-2:#16a34a; --danger:#dc2626; --link:#60a5fa;
+      --shadow:0 6px 24px rgba(0,0,0,.35);
+    }
+    .light{
+      --bg:#ffffff; --fg:#0a0a0a; --muted:#4b5563; --card:#f3f4f6; --accent:#065f46; --accent-2:#0ea5e9; --danger:#b91c1c; --link:#1d4ed8;
+      --shadow:0 6px 24px rgba(0,0,0,.12);
+    }
+    html,body{height:100%}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Noto Sans',sans-serif; background:var(--bg); color:var(--fg);}
+    .wrap{max-width:920px; margin:0 auto; padding:clamp(12px,2.8vw,24px);}    
+    header{position:sticky; top:0; backdrop-filter:saturate(140%) blur(8px); background:color-mix(in oklab, var(--bg) 85%, transparent); z-index:10; border-bottom:1px solid color-mix(in oklab, var(--fg) 10%, transparent)}
+    .title{display:flex; align-items:center; gap:10px;}
+    .badge{font-size:.72rem; letter-spacing:.3px; border:1px solid currentColor; padding:.2rem .5rem; border-radius:999px; opacity:.8}
+    .bar{display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap}
+    input[type="search"], input[type="url"], input[type="text"]{background:var(--card); color:var(--fg); border:1px solid color-mix(in oklab, var(--fg) 12%, transparent); padding:.85rem .95rem; border-radius:14px; width:100%; outline:none; box-shadow:var(--shadow);}
+    input::placeholder{color:var(--muted)}
+    .btn{background:var(--accent); color:#fff; border:none; padding:.8rem 1rem; border-radius:14px; font-weight:600; box-shadow:var(--shadow);}
+    .btn.secondary{background:var(--accent-2)}
+    .btn.ghost{background:transparent; color:var(--fg); border:1px solid color-mix(in oklab, var(--fg) 20%, transparent)}
+    .btn.danger{background:var(--danger)}
+    .btn:active{transform:translateY(1px)}
+    .grid{display:grid; grid-template-columns:1fr; gap:14px; margin-top:16px}
+    @media(min-width:680px){.grid{grid-template-columns:repeat(2,1fr)}}
+    .card{background:var(--card); border:1px solid color-mix(in oklab, var(--fg) 12%, transparent); border-radius:18px; padding:14px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:8px;}
+    .card h3{margin:0; font-size:1.02rem; line-height:1.3}
+    .meta{font-size:.78rem; color:var(--muted)}
+    .actions{display:flex; gap:8px; flex-wrap:wrap;}
+    .pill{font-size:.72rem; padding:.25rem .55rem; border-radius:999px; background:color-mix(in oklab, var(--fg) 10%, transparent); color:var(--fg)}
+    .footer{opacity:.9; font-size:.85rem; padding:18px 0;}
+    .fab{position:fixed; right:14px; bottom:14px; height:52px; width:52px; border-radius:50%; display:grid; place-items:center; background:var(--card); border:1px solid color-mix(in oklab, var(--fg) 12%, transparent); box-shadow:var(--shadow);}
+    .fab button{all:unset; cursor:pointer; color:var(--fg); font-size:20px;}
+    details.app{background:var(--card); padding:12px; border-radius:14px; border:1px solid color-mix(in oklab, var(--fg) 12%, transparent);}
+    summary{cursor:pointer; font-weight:700}
+    .sr{position:absolute; left:-9999px}
+    .row{display:grid; grid-template-columns:1fr; gap:10px}
+    @media(min-width:560px){.row{grid-template-columns:2fr 2fr 1.2fr auto}}
+    .link{color:var(--link); text-decoration:none}
+    .empty{opacity:.75; text-align:center; padding:26px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="title">
+        <h1 style="margin:.2rem 0">Artículos 2025 — Listado y buscador</h1>
+        <span class="badge">HTML5 · Móvil</span>
+      </div>
+      <div class="bar">
+        <input id="q" type="search" inputmode="search" placeholder="🔎 Buscar por palabras clave (coincide con el título o palabras clave)…" autocomplete="off" />
+        <button class="btn ghost" id="clearBtn" title="Limpiar búsqueda">Limpiar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="app" aria-live="polite">
+    <details class="app" open>
+      <summary>➕ Agregar artículo manualmente</summary>
+      <div class="row" style="margin-top:10px">
+        <label>
+          <span class="sr">Título</span>
+          <input id="titleInput" type="text" placeholder="Título del artículo" />
+        </label>
+        <label>
+          <span class="sr">URL</span>
+          <input id="urlInput" type="url" placeholder="https://…" />
+        </label>
+        <label>
+          <span class="sr">Palabras clave</span>
+          <input id="tagsInput" type="text" placeholder="palabras clave separadas por coma (opcional)" />
+        </label>
+        <div class="actions">
+          <button class="btn" id="addBtn">Añadir</button>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn secondary" id="exportBtn">Exportar JSON</button>
+        <label class="btn ghost" style="cursor:pointer">
+          Importar JSON
+          <input id="importFile" type="file" accept="application/json" style="display:none" />
+        </label>
+        <button class="btn danger" id="resetBtn" title="Borrar solo los agregados por ti">Reset (mis agregados)</button>
+      </div>
+    </details>
+
+    <section style="margin-top:16px">
+      <div id="count" class="meta">Mostrando <strong>0</strong> artículos</div>
+      <div id="list" class="grid" role="list"></div>
+      <div id="empty" class="empty" hidden>Sin resultados. Prueba con otras palabras o quita la búsqueda.</div>
+    </section>
+
+    <section class="footer">
+      <p>Creado por <strong>Carlos Bravo Reyes y Mercedes Leticia Sánchez Ambriz</strong> y el <strong>Observatorio de Tecnología e Innovación Educativa</strong>. Modo día/noche, diseño responsivo para móviles, y persistencia local (localStorage) para tus artículos agregados.</p>
+    </section>
+  </main>
+
+  <div class="fab" title="Alternar día/noche">
+    <button id="themeBtn" aria-label="Alternar tema">🌓</button>
+  </div>
+
+  <script>
+    // ====== Datos base (pre-cargados) ======
+    const BASE_ITEMS = [
+      {t:"La convergencia pedagógica: multimodalidad e inteligencia artificial en el aula", u:"https://366-dias.blogspot.com/2025/10/la-convergencia-pedagogica.html"},
+      {t:"La Revolución docente dejar el pizarrón y construir el futuro con HTML5", u:"https://366-dias.blogspot.com/2025/10/la-revolucion-docente-dejar-el-pizarron.html"},
+      {t:"De la inseguridad a la evidencia: comprender la inteligencia artificial desde la economía y la educación", u:"https://366-dias.blogspot.com/2025/10/de-la-inseguridad-a-la-evidencia.html"},
+      {t:"GPT-5 en educación: un aliado menos complaciente y más estratégico para los docentes", u:"https://366-dias.blogspot.com/2025/10/gpt-5-en-educacion-un-aliado.html"},
+      {t:"La eficiencia terminal en la carrera de Ciencias de la Educación", u:"https://366-dias.blogspot.com/2025/10/la-eficiencia-terminal-en-la-carrera-de.html"},
+      {t:"Cognición humana e inteligencia artificial en el aula del siglo XXI", u:"https://366-dias.blogspot.com/2025/10/cognicion-humana-e-inteligencia.html"},
+      {t:"Un modelo global para catalizar la innovación en las aulas de América Latina", u:"https://366-dias.blogspot.com/2025/09/un-modelo-global-para-catalizar-la.html"},
+      {t:"Chat GTP y Perflexity: ¿Con cuál me voy?", u:"https://366-dias.blogspot.com/2025/09/chat-gtp-y-perflexity-cual-me-voy.html"},
+      {t:"Personalizar para aprender: la importancia de los proyectos en ChatGPT", u:"https://366-dias.blogspot.com/2025/09/personalizar-para-aprender-la-importancia.html"},
+      {t:"Los tutores virtuales: el nuevo compañero del aula", u:"https://366-dias.blogspot.com/2025/09/los-tutores-virtuales-el-nuevo-companero.html"},
+      {t:"De buscador a creador de imágenes a la medida", u:"https://366-dias.blogspot.com/2025/09/de-buscador-a-creador-de-imagenes.html"},
+      {t:"Don Quijote, Rocinante, Sancho y la inteligencia artificial: una lección de caballería digital", u:"https://366-dias.blogspot.com/2025/09/don-quijote-rocinante-sancho-y-la.html"},
+      {t:"Los archivos HTML como alternativa para el aula invertida: de multicanales a simuladores interactivos", u:"https://366-dias.blogspot.com/2025/09/los-archivos-html-como-alternativa.html"},
+      {t:"El ring no es para el docente ni para la IA", u:"https://366-dias.blogspot.com/2025/09/el-ring-no-es-para-el-docente-ni-para.html"},
+      {t:"La brecha entre la escuela y el futuro laboral: la urgencia de adoptar la inteligencia artificial generativa en la educación", u:"https://366-dias.blogspot.com/2025/08/la-brecha-entre-la-escuela-y-el-futuro.html"},
+      {t:"La era del HTML: del cuaderno analógico al cuaderno virtual", u:"https://366-dias.blogspot.com/2025/08/la-era-del-html-del-cuaderno-analogico.html"},
+      {t:"La generación IA: la emergencia de una nueva cultura del aprendizaje y el diálogo algorítmico", u:"https://366-dias.blogspot.com/2025/08/la-generacion-ia-la-emergencia-de.html"},
+      {t:"La lámpara de Aladino y la inteligencia artificial en la educación", u:"https://366-dias.blogspot.com/2025/08/la-lampara-de-aladino-y-la-ia.html"},
+      {t:"Clasificación de cinco niveles en el uso de chats de IA y su relación con las competencias digitales docentes", u:"https://366-dias.blogspot.com/2025/08/clasificacion-de-cinco-niveles-en-el-uso.html"},
+      {t:"El potencial de NotebookLM de Google como libro de texto en la educación universitaria", u:"https://366-dias.blogspot.com/2025/08/el-potencial-de-notebooklm-de-google.html"},
+      {t:"El superpoder del docente en la era de la IA", u:"https://366-dias.blogspot.com/2025/08/el-superpoder-del-docente-en-la-era-de.html"},
+      {t:"IA móvil en el aula", u:"https://366-dias.blogspot.com/2025/08/ia-movil-en-el-aula.html"},
+      {t:"La impaciencia digital: cuando lo breve no siempre es mejor", u:"https://366-dias.blogspot.com/2025/08/la-impaciencia-digital-cuando-lo-breve-no.html"},
+      {t:"La carrera no se detiene: “Storybook” de Google Gemini y su potencial educativo", u:"https://366-dias.blogspot.com/2025/08/la-carrera-no-se-detiene-storybook.html"},
+      {t:"La IA pedagógica ya está aquí", u:"https://366-dias.blogspot.com/2025/08/la-ia-pedagogica-ya-esta-aqui.html"},
+      {"t":"“Estudia y aprende”: fundamentación, ventajas y riesgos", "u":"https://366-dias.blogspot.com/2025/08/estudia-y-aprende-fundamentacion-ventajas.html"},
+      {t:"Hacia la IA conversacional: una nueva forma de búsqueda de información", u:"https://366-dias.blogspot.com/2025/08/hacia-la-ia-conversacional-una-nueva.html"},
+      {t:"De la tecnofobia al empoderamiento: una App para recorrer la Ruta del escritor académico con herramientas de IA", u:"https://366-dias.blogspot.com/2025/07/de-la-tecnofobia-al-empoderamiento-una-app.html"},
+      {t:"Vibe Coding: la era del código democrático", u:"https://366-dias.blogspot.com/2025/07/vibe-coding-la-era-del-codigo-democratico.html"},
+      {t:"Delegar la metodología de una investigación a la IA: ¿viable o no?", u:"https://366-dias.blogspot.com/2025/07/delegar-la-metodologia-de-una-investigacion.html"},
+      {t:"¿Qué docente quiero ser en la era de la IA? Una mirada desde la AIcrítica", u:"https://366-dias.blogspot.com/2025/07/que-docente-quiero-ser-en-la-era-de.html"},
+      {t:"Del aula multimedia al ecosistema multicanal", u:"https://366-dias.blogspot.com/2025/07/del-aula-multimedia-al-ecosistema-multicanal.html"},
+      {t:"Creando un tutor personalizado con IA", u:"https://366-dias.blogspot.com/2025/07/creando-un-tutor-personalizado-con-ia.html"},
+      {t:"Texto y audio: una dupla poderosa para mejorar la retención del aprendizaje", u:"https://366-dias.blogspot.com/2025/07/texto-y-audio-una-dupla-poderosa.html"},
+      {t:"El costo de la cautela: impacto económico y social de la baja adopción de la IA en América Latina", u:"https://366-dias.blogspot.com/2025/06/el-costo-de-la-cautela-impacto-economico.html"},
+      {t:"Detector de aitoxicación", u:"https://366-dias.blogspot.com/2025/06/detector-de-aitoxicacion.html"},
+      {t:"Diseño curricular transversal con inteligencia artificial", u:"https://366-dias.blogspot.com/2025/06/diseno-curricular-transversal-con-ia.html"},
+      {t:"El incremento de la aitoxicación en 365 días", u:"https://366-dias.blogspot.com/2025/06/el-incremento-de-la-aitoxicacion-en-365.html"},
+      {t:"La era de la educación hiperadaptativa", u:"https://366-dias.blogspot.com/2025/06/la-era-de-la-educacion-hiperadaptativa.html"},
+      {t:"No soy programador, pero diseño mis propias aplicaciones educativas", u:"https://366-dias.blogspot.com/2025/06/no-soy-programador-pero-diseno-mis-propias.html"},
+      {t:"Comparativa de colores", u:"https://366-dias.blogspot.com/2025/06/comparativa-de-colores.html"},
+      {t:"La IAG en la investigación", u:"https://366-dias.blogspot.com/2025/06/la-iag-en-la-investigacion.html"},
+      {t:"Comparación entre las Gems de Google y NotebookLM en la gestión del conocimiento", u:"https://366-dias.blogspot.com/2025/06/comparacion-entre-las-gems-de-google-y.html"},
+      {t:"Educando para el futuro: la sinergia de la gestión del conocimiento, la sociedad e industria 5.0 y las 6 R", u:"https://366-dias.blogspot.com/2025/06/educando-para-el-futuro-la-sinergia.html"},
+      {t:"Selección de recursos sonoros para el aula digital", u:"https://366-dias.blogspot.com/2025/06/seleccion-de-recursos-sonoros-para-el.html"},
+      {t:"De googlear con la IA al diálogo mediado", u:"https://366-dias.blogspot.com/2025/06/de-googlear-con-la-ia-al-dialogo.html"},
+      {t:"Del PowerPoint al Prompt: ¿por qué los docentes deben aprender HTML en la era de la programación natural?", u:"https://366-dias.blogspot.com/2025/06/del-powerpoint-al-prompt-por-que.html"},
+      {t:"La IA como palanca didáctica", u:"https://366-dias.blogspot.com/2025/05/la-ia-como-palanca-didactica.html"},
+      {t:"El Tejedor de historias con IA", u:"https://366-dias.blogspot.com/2025/05/el-tejedor-de-historias-con-ia.html"},
+      {t:"Deja de googlear con la IA y rompe paradigmas", u:"https://366-dias.blogspot.com/2025/05/deja-de-googlear-con-la-ia-y-rompe.html"},
+      {t:"La ruta del escritor académico con IA: un itinerario para transformar tu práctica de escritura (parte II)", u:"https://366-dias.blogspot.com/2025/05/la-ruta-del-escritor-academico-con-ia-parte-dos.html"},
+      {t:"La ruta del escritor académico con IA: un itinerario para transformar tu práctica de escritura", u:"https://366-dias.blogspot.com/2025/05/la-ruta-del-escritor-academico-con-ia.html"},
+      {t:"De la piedra al razonamiento cuántico: la evolución acelerada de la humanidad y la inteligencia artificial", u:"https://366-dias.blogspot.com/2025/05/de-la-piedra-al-razonamiento-cuantico.html"},
+      {t:"¡Deja de googlear con la IA, empieza a crear!: IA como tu aliada para secuencias didácticas innovadoras", u:"https://366-dias.blogspot.com/2025/05/deja-de-googlear-con-la-ia-empieza-a-crear.html"},
+      {t:"Girar 180°: hacia una nueva ética y autoría en la escritura académica asistida por IA", u:"https://366-dias.blogspot.com/2025/05/girar-180-hacia-una-nueva-etica-y-autoria.html"},
+      {t:"¿Utopía o distopía educativa?: la IA y el eterno debate sobre el futuro del docente", u:"https://366-dias.blogspot.com/2025/05/utopia-o-distopia-educativa.html"},
+      {t:"De googlear con la IA al diálogo mediado", u:"https://366-dias.blogspot.com/2025/05/de-googlear-con-la-ia-al-dialogo-mediado.html"},
+      {t:"De copiar y pegar prompts a dialogar con los algoritmos: la urgencia de una AI-alfabetización", u:"https://366-dias.blogspot.com/2025/04/de-copiar-y-pegar-prompts-a-dialogar.html"},
+      {t:"La IA-alfabetización: el docente como “arquitecto” de herramientas personalizadas", u:"https://366-dias.blogspot.com/2025/04/la-ia-alfabetizacion-el-docente-como.html"},
+      {t:"De la sospecha al miedo: el dilema de quedarnos o transformarnos", u:"https://366-dias.blogspot.com/2025/04/de-la-sospecha-al-miedo-el-dilema-de.html"},
+      {t:"Mientras la IA trabaja, yo enseño: liberando tiempo docente a través de la automatización inteligente", u:"https://366-dias.blogspot.com/2025/04/mientras-la-ia-trabaja-yo-enseno.html"},
+      {t:"¿Quién es el autor en la era del algoritmo? Una perspectiva global sobre la propiedad intelectual y la IA generativa (segunda parte)", u:"https://366-dias.blogspot.com/2025/04/quien-es-el-autor-en-la-era-del.html"},
+      {t:"El furor de las imágenes de IA: aitoxicación, calentamiento global y la crisis de los Derechos de Autor (parte I)", u:"https://366-dias.blogspot.com/2025/04/el-furor-de-las-imagenes-de-ia.html"},
+      {t:"Girar 180 grados: de la sospecha a la oportunidad con la IA", u:"https://366-dias.blogspot.com/2025/04/girar-180-grados-de-la-sospecha.html"},
+      {t:"Ética, plagio y aitoxicación: desafíos para la educación en la era de la inteligencia artificial", u:"https://366-dias.blogspot.com/2025/04/etica-plagio-y-aitoxicacion.html"},
+      {t:"La aitoxicación y el tecnoestrés (parte II)", u:"https://366-dias.blogspot.com/2025/04/la-aitoxicacion-y-el-tecnoestres-parte-dos.html"},
+      {t:"La aitoxicación y el tecnoestrés", u:"https://366-dias.blogspot.com/2025/04/la-aitoxicacion-y-el-tecnoestres.html"},
+      {t:"El efecto bumerán en la curación de contenido", u:"https://366-dias.blogspot.com/2025/04/el-efecto-bumeran-en-la-curacion-de.html"},
+      {t:"La IA-alfabetización como vía para disminuir la aitoxicación (parte II)", u:"https://366-dias.blogspot.com/2025/04/la-ia-alfabetizacion-como-via-para-disminuir-la-aitoxicacion-parte-dos.html"},
+      {t:"La IA-alfabetización como vía para disminuir la aitoxicación (parte I)", u:"https://366-dias.blogspot.com/2025/03/la-ia-alfabetizacion-como-via-para.html"},
+      {t:"Curación interactiva de contenidos: su contribución en la disminución de la aitoxicación", u:"https://366-dias.blogspot.com/2025/03/curacion-interactiva-de-contenidos.html"},
+      {t:"Cuando las matemáticas se quieren interpretar al revés", u:"https://366-dias.blogspot.com/2025/03/cuando-las-matematicas-se-quieren.html"},
+      {t:"La “aitoxicación”: intoxicación informativa en la era de la IA", u:"https://366-dias.blogspot.com/2025/03/la-aitoxicacion-intoxicacion-informativa.html"},
+      {t:"Preguntas, CUP y PSA en la Gabriel", u:"https://366-dias.blogspot.com/2025/02/preguntas-cup-y-psa-en-la-gabriel.html"},
+      {t:"Desclasificando al clasificador o cómo desmontar una mentira que es muy mentira", u:"https://366-dias.blogspot.com/2025/02/desclasificando-al-clasificador-o-como.html"},
+      {t:"Generar un mapa mental en pocos pasos", u:"https://366-dias.blogspot.com/2025/02/generar-un-mapa-mental-en-pocos-pasos.html"},
+      {t:"Transformando la educación virtual: cómo Socratic Lab elevó la interacción y la satisfacción en aulas digitales", u:"https://366-dias.blogspot.com/2025/02/transformando-la-educacion-virtual-socratic.html"},
+      {t:"Perplexity y su espacio de trabajo: Ventajas para la colaboración educativa", u:"https://366-dias.blogspot.com/2025/01/perplexity-y-su-espacio-de-trabajo.html"}
+    ].map(x=>({title:x.t, url:x.u, tags:deriveTags(x.t)}));
+
+    function deriveTags(title){
+      return Array.from(new Set(
+        title.toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+          .replace(/[^a-z0-9\s]/g,' ')
+          .split(/\s+/)
+          .filter(w=>w && !'la el los las un una unos unas y de del en con para por a al que como cual cual\u00a1\u00bf'.split(' ').includes(w))
+      ));
+    }
+
+    const storeKey = 'articulos2025.extra';
+    const byId = id => document.getElementById(id);
+    const $list = byId('list');
+    const $count = byId('count');
+    const $empty = byId('empty');
+
+    function loadUserItems(){ try{ return JSON.parse(localStorage.getItem(storeKey) || '[]'); }catch{ return [] } }
+    function saveUserItems(items){ localStorage.setItem(storeKey, JSON.stringify(items)); }
+
+    let userItems = loadUserItems();
+    let items = [...BASE_ITEMS, ...userItems];
+
+    function cardTemplate(it, idx){
+      const tagHtml = (it.tags||[]).slice(0,6).map(t=>`<span class="pill">${t}</span>`).join(' ');
+      return `<article class="card" role="listitem">
+        <h3>${it.title}</h3>
+        <div class="meta">${new URL(it.url).hostname}</div>
+        <div class="actions">
+          <a class="btn" href="${it.url}" target="_blank" rel="noopener noreferrer">Abrir</a>
+          <button class="btn ghost" data-copy="${it.url}">Copiar URL</button>
+          ${it.user?`<button class="btn danger" data-del="${idx}">Eliminar</button>`:''}
+        </div>
+        <div class="tags">${tagHtml}</div>
+      </article>`;
+    }
+
+    function render(list){
+      $list.innerHTML = list.map(cardTemplate).join('');
+      $count.innerHTML = `Mostrando <strong>${list.length}</strong> artículos`;
+      $empty.hidden = list.length !== 0;
+    }
+
+    const $q = byId('q');
+    function search(){
+      const q = $q.value.trim().toLowerCase();
+      if(!q){ render(items); return; }
+      const terms = q.split(/\s+/).filter(Boolean);
+      const filtered = items.filter(it=>{
+        const hayTitulo = terms.every(w => it.title.toLowerCase().includes(w));
+        const hayTag = terms.every(w => (it.tags||[]).some(t=>t.includes(w)));
+        return hayTitulo || hayTag;
+      });
+      render(filtered);
+    }
+    $q.addEventListener('input', search);
+    byId('clearBtn').addEventListener('click', ()=>{ $q.value=''; search(); $q.focus();});
+
+    function addItem(){
+      const title = byId('titleInput').value.trim();
+      const url = byId('urlInput').value.trim();
+      const tags = byId('tagsInput').value.trim();
+      if(!title || !url){ alert('Completa título y URL.'); return; }
+      try{ new URL(url) }catch{ alert('URL inválida'); return; }
+      const obj = {title, url, tags: tags? tags.split(',').map(s=>s.trim().toLowerCase()) : deriveTags(title), user:true};
+      userItems = loadUserItems();
+      userItems.push(obj); saveUserItems(userItems);
+      items = [...BASE_ITEMS, ...userItems];
+      byId('titleInput').value=''; byId('urlInput').value=''; byId('tagsInput').value='';
+      search();
+    }
+    byId('addBtn').addEventListener('click', addItem);
+
+    $list.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button'); if(!btn) return;
+      if(btn.dataset.copy){ navigator.clipboard.writeText(btn.dataset.copy); btn.textContent='Copiado'; setTimeout(()=>btn.textContent='Copiar URL',1000); }
+      if(btn.dataset.del){
+        const idx = Number(btn.dataset.del);
+        const userOnly = items.filter(x=>x.user);
+        const del = userOnly[idx];
+        if(!del) return;
+        userItems = loadUserItems().filter(x=>!(x.title===del.title && x.url===del.url));
+        saveUserItems(userItems);
+        items = [...BASE_ITEMS, ...userItems];
+        search();
+      }
+    });
+
+    byId('exportBtn').addEventListener('click', ()=>{
+      const data = JSON.stringify(loadUserItems(), null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mis-articulos.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    byId('importFile').addEventListener('change', async (ev)=>{
+      const file = ev.target.files[0]; if(!file) return;
+      try{
+        const text = await file.text();
+        const arr = JSON.parse(text);
+        if(!Array.isArray(arr)) throw new Error('JSON inválido');
+        const sanitized = arr.map(x=>({title:String(x.title||'').trim(), url:String(x.url||'').trim(), tags:Array.isArray(x.tags)?x.tags:deriveTags(String(x.title||'')), user:true})).filter(x=>x.title && x.url);
+        userItems = sanitized; saveUserItems(userItems);
+        items = [...BASE_ITEMS, ...userItems];
+        search();
+      }catch(err){ alert('No se pudo importar: '+err.message); }
+      ev.target.value = '';
+    });
+    byId('resetBtn').addEventListener('click', ()=>{
+      if(confirm('Esto eliminará SOLO tus artículos agregados (no los pre-cargados). ¿Continuar?')){
+        localStorage.removeItem(storeKey);
+        userItems = []; items = [...BASE_ITEMS]; search();
+      }
+    });
+
+    const themeK = 'articulos.theme';
+    const savedTheme = localStorage.getItem(themeK) || 'dark';
+    if(savedTheme==='light') document.body.classList.add('light');
+    byId('themeBtn').addEventListener('click', ()=>{
+      document.body.classList.toggle('light');
+      const mode = document.body.classList.contains('light')? 'light':'dark';
+      localStorage.setItem(themeK, mode);
+    });
+
+    render(items);
+  </script>
+
+  <!-- PWA: registrar Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(() => console.log('Service Worker registrado'))
+        .catch(err => console.error('Error al registrar SW:', err));
+    }
+  </script>
+</body>
+</html>
